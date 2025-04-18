@@ -9,8 +9,9 @@
 #include <memory>
 
 
-#define FRAME_RATE_HZ 30
+#define FRAME_RATE_HZ 60
 #define FPS_SAMPLE_INTERVAL_MILISEC 1000
+#define SPAWN_PIPE_INTERVAL_TICKS 50
 #define MAX_Y 40
 #define MAX_X 70
 
@@ -162,7 +163,7 @@ void initialize_bird_game_object(GameObject &bird) {
 
 
 void initialize_pipe_object(GameObject &pipe) {
-    pipe.velocity_col_per_tick = -0.3;
+    pipe.velocity_col_per_tick = -0.5;
     pipe.velocity_row_per_tick = 0;
     pipe.accelerate_row_per_tick = 0;
     pipe.accelerate_col_per_tick = 0;
@@ -188,12 +189,35 @@ bool does_player_meet_game_over_condition(GameObject &bird, std::vector<std::uni
     return false;
 }
 
+void spawn_pipe(GameState &game_state, int max_row, int max_col) {
+    static bool is_asset_loaded = false;
+    // Store 2 prototype pipe game object to be copied to game state
+    // prototype_pipe_object[0] is normal pipe
+    // prototype_pipe_object[1] is inverted pipe
+    static GameObject prototype_pipe_object[2];
+    if (!is_asset_loaded) {
+        read_sprite_from_file("assets/pipe.txt", prototype_pipe_object[0].sprite);
+        read_sprite_from_file("assets/pipe_inverted.txt", prototype_pipe_object[1].sprite);
+        // Place normal pipe in the ground
+        prototype_pipe_object[0].pos_col = max_col - prototype_pipe_object[0].sprite.horizontal_length;
+        prototype_pipe_object[0].pos_row = max_row - prototype_pipe_object[0].sprite.vertical_length;
+        initialize_pipe_object(prototype_pipe_object[0]);
+        // Place normal pipe in the sky
+        prototype_pipe_object[1].pos_col = max_col - prototype_pipe_object[1].sprite.horizontal_length;
+        prototype_pipe_object[1].pos_row = 0;
+        initialize_pipe_object(prototype_pipe_object[1]);
+        is_asset_loaded = true;
+    }
+    const int choice = std::rand() % 2;
+    std::unique_ptr<GameObject> copied_pipe = std::make_unique<GameObject>(prototype_pipe_object[choice]);
+    game_state.pipe_objects.push_back(std::move(copied_pipe));
+}
 
 int main() {
+    std::srand(std::time({}));
     std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
     std::unique_ptr<GameObject> pipe_ojbect = std::make_unique<GameObject>();
     read_sprite_from_file("assets/bird.txt", bird_object->sprite);
-    read_sprite_from_file("assets/pipe.txt", pipe_ojbect->sprite);
     initialize_bird_game_object(*bird_object);
     initialize_pipe_object(*pipe_ojbect);
     pipe_ojbect->pos_col = 120;
@@ -216,6 +240,7 @@ int main() {
     log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
     auto last_tick_ts = std::chrono::high_resolution_clock::now();
     auto last_sample_ts = last_tick_ts;
+    auto spawn_tick = 0;
     int screen_rendered = 0;
     float average_fps = 0;
     for (;;) {
@@ -225,6 +250,7 @@ int main() {
             {
             case 'r':
                 initialize_bird_game_object(*global_state.player);
+                global_state.pipe_objects.clear();
                 last_tick_ts = std::chrono::high_resolution_clock::now();
                 is_game_over = false;
                 break;
@@ -248,6 +274,10 @@ int main() {
               break;
         }
         last_tick_ts = std::chrono::high_resolution_clock::now();
+        if (spawn_tick++ >= SPAWN_PIPE_INTERVAL_TICKS) {
+            spawn_pipe(global_state, max_row, max_col);
+            spawn_tick = 0;
+        }
         clear();
 
         // Split pipe and player handling into 2 section because player need special handling
@@ -264,7 +294,7 @@ int main() {
         }
         if (player_want_to_jump) {
             log_file << "Jump! " << std::endl;
-            (*global_state.player).velocity_row_per_tick = -1.0;
+            (*global_state.player).velocity_row_per_tick = -0.8;
         }
         update_position(*global_state.player);
         render_sprite((*global_state.player).sprite, (*global_state.player).pos_row, (*global_state.player).pos_col,
