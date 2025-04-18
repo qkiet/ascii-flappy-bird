@@ -216,15 +216,10 @@ void spawn_pipe(GameState &game_state, int max_row, int max_col) {
 int main() {
     std::srand(std::time({}));
     std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
-    std::unique_ptr<GameObject> pipe_ojbect = std::make_unique<GameObject>();
     read_sprite_from_file("assets/bird.txt", bird_object->sprite);
     initialize_bird_game_object(*bird_object);
-    initialize_pipe_object(*pipe_ojbect);
-    pipe_ojbect->pos_col = 120;
-    pipe_ojbect->pos_row = 20;
     GameState global_state;
     global_state.player = std::move(bird_object);
-    global_state.pipe_objects.push_back(std::move(pipe_ojbect));
     bool is_game_over = false;
     int player_object_index = 0;
     initscr();
