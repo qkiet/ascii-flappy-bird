@@ -3,16 +3,18 @@
 #include "game_logic.h"
 #include "game_configs.h"
 #include "graphics.h"
+#include "game_logic_types.h"
 #include "utils.h"
 #include <ncurses.h>
 
 
 int main() {
     GameState global_state;
+    GameLogicState global_logic_state;
     init_graphics();
     init_game_state_for_this_game(global_state, true);
+    init_game_logic_state(global_logic_state);
     init_game_screen();
-    bool is_game_over = false;
     int max_row, max_col;
     getmaxyx(stdscr, max_row, max_col);
     log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
@@ -23,15 +25,15 @@ int main() {
     int screen_rendered = 0;
     float average_fps = 0;
     for (;;) {
-        if (is_game_over) {
+        if (global_logic_state.is_game_over) {
             int c = getch();
             switch (c)
             {
             case 'r':
             case 'R':
                 init_game_state_for_this_game(global_state, false);
+                init_game_logic_state(global_logic_state);
                 last_tick_ts = std::chrono::high_resolution_clock::now();
-                is_game_over = false;
                 break;
             default:
                 break;
@@ -82,7 +84,7 @@ int main() {
         if (does_player_meet_game_over_condition(*global_state.player, global_state.pipe_objects, max_row)) { 
             move(0, 0);
             printw("Game Over!  Press 'r' to restart the game");
-            is_game_over = true;
+            global_logic_state.is_game_over = true;
         }
         score_handling(global_state);
         move(0,0);

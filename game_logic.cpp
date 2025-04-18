@@ -15,6 +15,12 @@ void init_game_state_for_this_game(GameState &game_state, bool load_resource) {
     game_state.score = 0;
 }
 
+void init_game_logic_state(GameLogicState &game_logic_state) {
+    game_logic_state.player_want_to_jump = false;
+    game_logic_state.score = 0;
+    game_logic_state.is_game_over = false;
+}
+
 void init_game_screen() {
     move(0,0);
     printw("Press any button to continue...");
