@@ -170,6 +170,9 @@ int main() {
     initscr();
     cbreak();
     curs_set(0);
+    move(0,0);
+    printw("Press any button to continue...");
+    getch();
     int microsecPerFrame = 1000000 / FRAME_RATE_HZ;
     int index = 0;
     int max_row, max_col;
