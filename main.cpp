@@ -31,13 +31,7 @@ enum ImageRotation {
 };
 
 
-enum GameObjectType {
-    PLAYER,
-    OBSTACLE,
-};
-
 struct GameObject {
-    GameObjectType type;
     Sprite sprite;
     float pos_row;
     float pos_col;
@@ -49,7 +43,8 @@ struct GameObject {
 
 
 struct GameState {
-    std::vector<std::unique_ptr<GameObject> > objects;
+    std::unique_ptr<GameObject> player;
+    std::vector<std::unique_ptr<GameObject> > pipe_objects;
 };
 
 
@@ -146,26 +141,57 @@ bool two_game_object_collide(const GameObject &object1, const GameObject &object
     return col_collide && row_collide;
 }
 
+void initialize_bird_game_object(GameObject &bird) {
+    bird.pos_col = 3;
+    bird.pos_row = 3;
+    bird.velocity_col_per_tick = 0;
+    bird.velocity_row_per_tick = 0;
+    bird.accelerate_row_per_tick = 0.05;
+    bird.accelerate_col_per_tick = 0;
+}
+
+
+void initialize_pipe_object(GameObject &pipe) {
+    pipe.velocity_col_per_tick = -0.3;
+    pipe.velocity_row_per_tick = 0;
+    pipe.accelerate_row_per_tick = 0;
+    pipe.accelerate_col_per_tick = 0;
+}
+
+
+bool does_player_meet_game_over_condition(GameObject &bird, std::vector<std::unique_ptr<GameObject> > &pipe_objects, int max_row) {
+    for (const auto &pipe: pipe_objects) {
+        if (!two_game_object_collide(bird, *pipe)) {
+            continue;
+        }
+        log_file << "Game over because collide with pipe object " << pipe.get() << "!" << std::endl;
+        return true;
+    }
+    // Only game over if bird fall to ground
+    if (bird.pos_row + (float) bird.sprite.vertical_length >= (float) max_row) {
+        log_file    << "Game over because fall to ground with bird.pos_row=" << bird.pos_row 
+                    << ", bird.sprite.vertical_length="<< bird.sprite.vertical_length
+                    << ", max_row="<< max_row
+                    << "!" << std::endl;
+        return true;
+    }
+    return false;
+}
+
 
 int main() {
     std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
     std::unique_ptr<GameObject> pipe_ojbect = std::make_unique<GameObject>();
-    read_sprite_from_file("images/bird_image.txt", bird_object->sprite);
-    read_sprite_from_file("images/pipe.txt", pipe_ojbect->sprite);
-    bird_object->type = PLAYER;
-    bird_object->pos_col = 3;
-    bird_object->pos_row = 3;
-    bird_object->velocity_col_per_tick = 0.5;
-    bird_object->velocity_row_per_tick = 0;
-    bird_object->accelerate_row_per_tick = 0.05;
-    bird_object->accelerate_col_per_tick = 0;
-    pipe_ojbect->type = OBSTACLE;
-    pipe_ojbect->pos_col = 70;
+    read_sprite_from_file("assets/bird.txt", bird_object->sprite);
+    read_sprite_from_file("assets/pipe.txt", pipe_ojbect->sprite);
+    initialize_bird_game_object(*bird_object);
+    initialize_pipe_object(*pipe_ojbect);
+    pipe_ojbect->pos_col = 120;
     pipe_ojbect->pos_row = 20;
     GameState global_state;
-    global_state.objects.push_back(std::move(bird_object));
-    global_state.objects.push_back(std::move(pipe_ojbect));
-    bool is_game_stopped = false;
+    global_state.player = std::move(bird_object);
+    global_state.pipe_objects.push_back(std::move(pipe_ojbect));
+    bool is_game_over = false;
     int player_object_index = 0;
     initscr();
     cbreak();
@@ -177,59 +203,69 @@ int main() {
     int index = 0;
     int max_row, max_col;
     getmaxyx(stdscr, max_row, max_col);
+    log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
     auto last_tick_ts = std::chrono::high_resolution_clock::now();
     for (;;) {
-        if (is_game_stopped) {
+        if (is_game_over) {
+            int c = getch();
+            switch (c)
+            {
+            case 'r':
+                initialize_bird_game_object(*global_state.player);
+                last_tick_ts = std::chrono::high_resolution_clock::now();
+                is_game_over = false;
+                break;
+            default:
+                break;
+            }
             continue;
         }
         if (!is_ticked(last_tick_ts)) {
             continue;
         }
-        bool want_to_jump = false;
+        bool player_want_to_jump = false;
         timeout(0);
         int c = getch();
         switch (c)
         {
            case ' ':
-              want_to_jump = true;
+              player_want_to_jump = true;
               break;
            default:
               break;
         }
         last_tick_ts = std::chrono::high_resolution_clock::now();
         clear();
+
+        // Split pipe and player handling into 2 section because player need special handling
         std::vector<std::vector<std::unique_ptr<GameObject> >::const_iterator > delete_its;
-        for (auto it = global_state.objects.begin(); it != global_state.objects.end(); it++) {
-            if (is_game_object_out_of_bound(**it, max_row, max_col)) {
+        for (auto it = global_state.pipe_objects.begin(); it != global_state.pipe_objects.end(); it++) {
+            GameObject &pipe = **it;
+            if (is_game_object_out_of_bound(pipe, max_row, max_col)) {
                 log_file << "out of bound! " << std::endl;
                 delete_its.push_back(it);
                 continue;
             }
-            if (((**it).type == GameObjectType::PLAYER) && (want_to_jump)) {
-                log_file << "Jump! " << std::endl;
-                (**it).velocity_row_per_tick = -1.0;
-            }
-            update_position(**it);
-            render_sprite((**it).sprite, (int) (**it).pos_row, (int) (**it).pos_col, max_row, max_col);
-            if ((**it).type == GameObjectType::PLAYER) {
-                for (const auto &obj: global_state.objects) {
-                    if (obj == *it) {
-                        continue;
-                    }
-                    if (obj->type == GameObjectType::OBSTACLE) {
-                        if (two_game_object_collide(**it, *obj)) {
-                            log_file << "Game over! " << std::endl;
-                            is_game_stopped = true;
-                            move(0, 0);
-                            printw("Game Over!");
-                        }
-                    }
-                }
-            }
+            update_position(pipe);
+            render_sprite(pipe.sprite, (int) pipe.pos_row, (int) pipe.pos_col, max_row, max_col);
+        }
+        if (player_want_to_jump) {
+            log_file << "Jump! " << std::endl;
+            (*global_state.player).velocity_row_per_tick = -1.0;
+        }
+        update_position(*global_state.player);
+        render_sprite((*global_state.player).sprite, (*global_state.player).pos_row, (*global_state.player).pos_col,
+                        max_row, max_col);
+
+        if (does_player_meet_game_over_condition(*global_state.player, global_state.pipe_objects, max_row)) { 
+            move(0, 0);
+            printw("Game Over!  Press 'r' to restart the game");
+            is_game_over = true;
         }
         for (auto it: delete_its) {
-            global_state.objects.erase(it);
+            global_state.pipe_objects.erase(it);
         }
+
         refresh();
     }
 }
