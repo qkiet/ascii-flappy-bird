@@ -3,6 +3,9 @@
 #include "game_system.h"
 
 
+extern void init_game_state_for_this_game(GameState &game_state, bool load_resource);
+extern void init_game_screen();
+extern void wait_until_press_button();
 extern bool two_game_object_collide(const GameObject &object1, const GameObject &object2);
 extern void initialize_bird_game_object(GameObject &bird);
 extern void initialize_pipe_object(GameObject &pipe);

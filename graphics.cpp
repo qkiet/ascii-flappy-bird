@@ -1,6 +1,12 @@
 #include "graphics.h"
 #include <ncurses.h>
 
+void init_graphics() {
+    initscr();
+    cbreak();
+    curs_set(0);
+}
+
 void render_sprite(const Sprite &sprite, int pos_row, int pos_col, int max_row, int max_col) {
     int current_row = pos_row;
     int sprite_index = 0;

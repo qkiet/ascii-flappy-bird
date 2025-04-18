@@ -8,26 +8,15 @@
 
 
 int main() {
-    std::srand(std::time({}));
-    std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
-    read_sprite_from_file("assets/bird.txt", bird_object->sprite);
-    initialize_bird_game_object(*bird_object);
     GameState global_state;
-    global_state.score = 0;
-    global_state.player = std::move(bird_object);
+    init_graphics();
+    init_game_state_for_this_game(global_state, true);
+    init_game_screen();
     bool is_game_over = false;
-    int player_object_index = 0;
-    initscr();
-    cbreak();
-    curs_set(0);
-    move(0,0);
-    printw("Press any button to continue...");
-    getch();
-    int microsecPerFrame = 1000000 / FRAME_RATE_HZ;
-    int index = 0;
     int max_row, max_col;
     getmaxyx(stdscr, max_row, max_col);
     log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
+    wait_until_press_button();
     auto last_tick_ts = std::chrono::high_resolution_clock::now();
     auto last_sample_ts = last_tick_ts;
     auto spawn_tick = 0;
@@ -40,10 +29,8 @@ int main() {
             {
             case 'r':
             case 'R':
-                initialize_bird_game_object(*global_state.player);
-                global_state.pipe_objects.clear();
+                init_game_state_for_this_game(global_state, false);
                 last_tick_ts = std::chrono::high_resolution_clock::now();
-                global_state.score = 0;
                 is_game_over = false;
                 break;
             default:

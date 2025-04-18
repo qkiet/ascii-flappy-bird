@@ -1,6 +1,28 @@
 #include "game_logic.h"
 #include "game_configs.h"
 #include "utils.h"
+#include <ncurses.h>
+
+void init_game_state_for_this_game(GameState &game_state, bool load_resource) {
+    if (load_resource) {
+        std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
+        read_sprite_from_file("assets/bird.txt", bird_object->sprite);
+        game_state.player = std::move(bird_object);
+
+    }
+    initialize_bird_game_object(*game_state.player);
+    game_state.pipe_objects.clear();
+    game_state.score = 0;
+}
+
+void init_game_screen() {
+    move(0,0);
+    printw("Press any button to continue...");
+}
+
+void wait_until_press_button() {
+    getch();
+}
 
 bool two_game_object_collide(const GameObject &object1, const GameObject &object2) {
     // It's simply a check whether 2 rectangles overlap
@@ -79,6 +101,11 @@ void score_handling(GameState &game_state) {
 }
 
 void spawn_pipe(GameState &game_state, int max_row, int max_col) {
+    static bool is_srand_set = false;
+    if (!is_srand_set) {
+        std::srand(std::time({}));
+        is_srand_set = true;
+    }
     static bool is_asset_loaded = false;
     // Store 2 prototype pipe game object to be copied to game state
     // prototype_pipe_object[0] is normal pipe
