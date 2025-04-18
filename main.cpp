@@ -266,6 +266,7 @@ int main() {
             switch (c)
             {
             case 'r':
+            case 'R':
                 initialize_bird_game_object(*global_state.player);
                 global_state.pipe_objects.clear();
                 last_tick_ts = std::chrono::high_resolution_clock::now();
