@@ -9,11 +9,14 @@
 #include <memory>
 
 
+#define INITIAL_BIRD_ROW 10
+#define INITIAL_BIRD_COL 20
+#define BIRD_VELOCITY 1.2
 #define FRAME_RATE_HZ 60
 #define FPS_SAMPLE_INTERVAL_MILISEC 1000
 #define SPAWN_PIPE_INTERVAL_TICKS 50
 #define COLUMN_DIFF_TO_SCORE 2.5f
-#define JUMP_VELOCITY 0.8f
+#define JUMP_VELOCITY 0.7f
 #define MAX_Y 40
 #define MAX_X 70
 
@@ -157,8 +160,8 @@ bool two_game_object_collide(const GameObject &object1, const GameObject &object
 }
 
 void initialize_bird_game_object(GameObject &bird) {
-    bird.pos_col = 3;
-    bird.pos_row = 3;
+    bird.pos_col = INITIAL_BIRD_COL;
+    bird.pos_row = INITIAL_BIRD_ROW;
     bird.velocity_col_per_tick = 0;
     bird.velocity_row_per_tick = 0;
     bird.accelerate_row_per_tick = 0.05;
@@ -167,7 +170,8 @@ void initialize_bird_game_object(GameObject &bird) {
 
 
 void initialize_pipe_object(GameObject &pipe) {
-    pipe.velocity_col_per_tick = -1.2;
+    // Yes, the macro is lying. Thi game is about a static bird and moving pipe...
+    pipe.velocity_col_per_tick = -BIRD_VELOCITY;
     pipe.velocity_row_per_tick = 0;
     pipe.accelerate_row_per_tick = 0;
     pipe.accelerate_col_per_tick = 0;
