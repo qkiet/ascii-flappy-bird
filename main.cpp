@@ -13,6 +13,7 @@
 #define FPS_SAMPLE_INTERVAL_MILISEC 1000
 #define SPAWN_PIPE_INTERVAL_TICKS 50
 #define COLUMN_DIFF_TO_SCORE 2.5f
+#define JUMP_VELOCITY 0.8f
 #define MAX_Y 40
 #define MAX_X 70
 
@@ -311,7 +312,7 @@ int main() {
         }
         if (player_want_to_jump) {
             log_file << "Jump! " << std::endl;
-            (*global_state.player).velocity_row_per_tick = -0.8;
+            (*global_state.player).velocity_row_per_tick = -JUMP_VELOCITY;
         }
         update_position(*global_state.player);
         render_sprite((*global_state.player).sprite, (*global_state.player).pos_row, (*global_state.player).pos_col,
