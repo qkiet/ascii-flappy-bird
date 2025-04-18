@@ -41,12 +41,14 @@ struct GameObject {
     float velocity_col_per_tick;
     float accelerate_row_per_tick;
     float accelerate_col_per_tick;
+    bool is_scored; // only pipe object need this
 };
 
 
 struct GameState {
     std::unique_ptr<GameObject> player;
     std::vector<std::unique_ptr<GameObject> > pipe_objects;
+    int score;
 };
 
 
@@ -167,6 +169,7 @@ void initialize_pipe_object(GameObject &pipe) {
     pipe.velocity_row_per_tick = 0;
     pipe.accelerate_row_per_tick = 0;
     pipe.accelerate_col_per_tick = 0;
+    pipe.is_scored = false;
 }
 
 
@@ -187,6 +190,22 @@ bool does_player_meet_game_over_condition(GameObject &bird, std::vector<std::uni
         return true;
     }
     return false;
+}
+
+void score_handling(GameState &game_state) {
+    log_file << "score_handling..." << std::endl;
+    for (const auto &pipe: game_state.pipe_objects) {
+        if ((*pipe).is_scored) {
+            continue;
+        }
+        float col_diff = std::abs((*game_state.player).pos_col - (*pipe).pos_col);
+        log_file << "col_diff=" << col_diff << std::endl;
+        if (col_diff > COLUMN_DIFF_TO_SCORE) {
+            continue;
+        }
+        (*pipe).is_scored = true;
+        game_state.score++;
+    }
 }
 
 void spawn_pipe(GameState &game_state, int max_row, int max_col) {
@@ -219,6 +238,7 @@ int main() {
     read_sprite_from_file("assets/bird.txt", bird_object->sprite);
     initialize_bird_game_object(*bird_object);
     GameState global_state;
+    global_state.score = 0;
     global_state.player = std::move(bird_object);
     bool is_game_over = false;
     int player_object_index = 0;
@@ -247,6 +267,7 @@ int main() {
                 initialize_bird_game_object(*global_state.player);
                 global_state.pipe_objects.clear();
                 last_tick_ts = std::chrono::high_resolution_clock::now();
+                global_state.score = 0;
                 is_game_over = false;
                 break;
             default:
@@ -298,8 +319,12 @@ int main() {
         if (does_player_meet_game_over_condition(*global_state.player, global_state.pipe_objects, max_row)) { 
             move(0, 0);
             printw("Game Over!  Press 'r' to restart the game");
+            dump_game_state(global_state);
             is_game_over = true;
         }
+        score_handling(global_state);
+        move(0,0);
+        printw("%d", global_state.score);
         for (auto it: delete_its) {
             global_state.pipe_objects.erase(it);
         }
