@@ -12,6 +12,7 @@
 #define FRAME_RATE_HZ 60
 #define FPS_SAMPLE_INTERVAL_MILISEC 1000
 #define SPAWN_PIPE_INTERVAL_TICKS 50
+#define COLUMN_DIFF_TO_SCORE 2.5f
 #define MAX_Y 40
 #define MAX_X 70
 
@@ -165,7 +166,7 @@ void initialize_bird_game_object(GameObject &bird) {
 
 
 void initialize_pipe_object(GameObject &pipe) {
-    pipe.velocity_col_per_tick = -0.5;
+    pipe.velocity_col_per_tick = -1.2;
     pipe.velocity_row_per_tick = 0;
     pipe.accelerate_row_per_tick = 0;
     pipe.accelerate_col_per_tick = 0;
