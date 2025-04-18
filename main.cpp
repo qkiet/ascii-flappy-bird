@@ -10,6 +10,7 @@
 
 
 #define FRAME_RATE_HZ 30
+#define FPS_SAMPLE_INTERVAL_MILISEC 1000
 #define MAX_Y 40
 #define MAX_X 70
 
@@ -119,6 +120,15 @@ bool is_ticked(const std::chrono::system_clock::time_point last_tick_ts) {
     return true;
 }
 
+bool is_sample_time(const std::chrono::system_clock::time_point last_sampled_ts, int64_t sample_interval_ms) {
+    const auto current_ts = std::chrono::high_resolution_clock::now();
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - last_sampled_ts) 
+        < std::chrono::milliseconds(sample_interval_ms)) {
+        return false;
+    }
+    return true;
+}
+
 
 bool two_game_object_collide(const GameObject &object1, const GameObject &object2) {
     // It's simply a check whether 2 rectangles overlap
@@ -205,6 +215,9 @@ int main() {
     getmaxyx(stdscr, max_row, max_col);
     log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
     auto last_tick_ts = std::chrono::high_resolution_clock::now();
+    auto last_sample_ts = last_tick_ts;
+    int screen_rendered = 0;
+    float average_fps = 0;
     for (;;) {
         if (is_game_over) {
             int c = getch();
@@ -265,7 +278,14 @@ int main() {
         for (auto it: delete_its) {
             global_state.pipe_objects.erase(it);
         }
-
+        screen_rendered++;
+        if (is_sample_time(last_sample_ts, FPS_SAMPLE_INTERVAL_MILISEC)) {
+            average_fps = (float) screen_rendered / (float) FPS_SAMPLE_INTERVAL_MILISEC * (float) 1000;
+            last_sample_ts = std::chrono::high_resolution_clock::now();
+            screen_rendered = 0;
+        }
+        move(0, max_col - 10);
+        printw("%.2f", average_fps);
         refresh();
     }
 }
