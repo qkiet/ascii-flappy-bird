@@ -319,7 +319,6 @@ int main() {
         if (does_player_meet_game_over_condition(*global_state.player, global_state.pipe_objects, max_row)) { 
             move(0, 0);
             printw("Game Over!  Press 'r' to restart the game");
-            dump_game_state(global_state);
             is_game_over = true;
         }
         score_handling(global_state);
