@@ -23,7 +23,7 @@ bool game_system::is_sample_time(const std::chrono::system_clock::time_point las
 
 bool game_system::is_game_object_out_of_bound(const game_system::GameObject &object, int max_row, int max_col) {
     bool out_of_bound_col = (object.pos_col > (float) max_col) || (object.pos_col + (float) (object.sprite.horizontal_length) <= 0);
-    bool out_of_bound_row = (object.pos_row > max_row) || (object.pos_row + (float) (object.sprite.vertical_length) <= 0);
+    bool out_of_bound_row = (object.pos_row > (float) max_row) || (object.pos_row + (float) (object.sprite.vertical_length) <= 0);
     return out_of_bound_col || out_of_bound_row;
 }
 
