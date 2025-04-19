@@ -21,8 +21,10 @@ int main() {
             continue;
         }
         int input_character = game_engine::capture_input_character();
+        graphics::clear_screen();
         game_logic::step(logic_controller, game_engine, input_character);
         game_engine::step(game_engine);
+        graphics::flush_buffer_to_screen();
         game_engine::reset_tick(game_engine);
     }
 }

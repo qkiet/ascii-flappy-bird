@@ -57,19 +57,6 @@ static void reset_game_to_playing(game_logic::GameLogicController &logic_control
     game_engine::set_motion_enable_or_not(engine, true);
 }
 
-// static void input_handling(game_logic::GameLogicController &game_logic_state, game_engine::GameEngine &game_state, int c) {
-//     switch (c)
-//     {
-//     case 'r':
-//     case 'R':
-//         /* code */
-//         break;
-    
-//     default:
-//         break;
-//     }
-// }
-
 void game_logic::init(game_logic::GameLogicController &logic_controller, game_engine::GameEngine &engine) {
     load_resource();
     logic_controller.state = GameState::WAIT_TO_START;
@@ -91,7 +78,6 @@ void game_logic::step(game_logic::GameLogicController &logic_controller, game_en
         }
         break;
     case GameState::PLAYING:
-        mvprintw(3, 5, "sdsds");
         switch (input_character)
         {
            case ' ':
@@ -107,26 +93,16 @@ void game_logic::step(game_logic::GameLogicController &logic_controller, game_en
             logic_controller.player->player_want_to_jump = false;
         }
         spawn_pipe_if_needed(engine, logic_controller);
+        score_handling(logic_controller);
+        mvprintw(0, 0, "%d", logic_controller.score);
+        cleanup_out_of_screen_pipes(logic_controller, engine);
         if (does_player_meet_game_over_condition(logic_controller, engine)) { 
-            move(0, 0);
-            printw("Game Over!  Press 'r' to restart the game");
             logic_controller.state = GameState::GAME_OVER;
             game_engine::set_motion_enable_or_not(engine, false);
         }
-        score_handling(logic_controller);
-
-        // screen_rendered++;
-        // if (game_engine::is_sample_time(last_sample_ts, FPS_SAMPLE_INTERVAL_MILISEC)) {
-        //     average_fps = (float) screen_rendered / (float) FPS_SAMPLE_INTERVAL_MILISEC * (float) 1000;
-        //     last_sample_ts = std::chrono::high_resolution_clock::now();
-        //     screen_rendered = 0;
-        // }
-        cleanup_out_of_screen_pipes(logic_controller, engine);
-        // game_engine::cleanup_game_state(game_engine);
-        // move(0, game_engine.max_col - 10);
-        // printw("%.2f", average_fps);
         break;
     case GameState::GAME_OVER:
+        mvprintw(0, 0, "Game Over!  Press 'r' to restart the game");
         switch (input_character)
         {
         case 'r':

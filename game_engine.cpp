@@ -62,15 +62,13 @@ int game_engine::capture_input_character() {
 }
 
 void game_engine::step(GameEngine &engine) {
-    if (!engine.is_updating_motion) {
-        return;
-    }
-    graphics::clear_screen();
+
     for (auto &obj: engine.objects) {
-        update_position(*obj);
+        if (engine.is_updating_motion) {
+            update_position(*obj);
+        }
         graphics::render_sprite(obj->sprite, obj->pos_row, obj->pos_col, engine.max_row, engine.max_col);
     }
-    graphics::flush_buffer_to_screen();
 }
 
 static void update_position(game_engine::GameObject &obj) {
