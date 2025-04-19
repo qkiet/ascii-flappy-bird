@@ -12,43 +12,21 @@ void game_logic::init_game_state_for_this_game(game_system::GameState &game_stat
     }
     game_logic::initialize_bird_game_object(*game_state.player);
     game_state.pipe_objects.clear();
-    game_state.score = 0;
 }
 
-void game_logic::init_game_logic_state(game_logic::GameLogicState &game_logic_state) {
+void game_logic::init(game_logic::GameLogicState &game_logic_state) {
     game_logic_state.player_want_to_jump = false;
     game_logic_state.score = 0;
     game_logic_state.is_game_over = false;
 }
 
-void game_logic::init_game_screen() {
+void game_logic::show_press_button_prompt() {
     move(0,0);
     printw("Press any button to continue...");
 }
 
 void game_logic::wait_until_press_button() {
     getch();
-}
-
-bool game_logic::two_game_object_collide(const game_system::GameObject &object1, const game_system::GameObject &object2) {
-    // It's simply a check whether 2 rectangles overlap
-    bool col_collide;
-    if (object1.pos_col < object2.pos_col) {
-        col_collide = object1.pos_col + object1.sprite.horizontal_length > object2.pos_col;
-    } else {
-        col_collide = object2.pos_col + object2.sprite.horizontal_length > object1.pos_col;
-    }
-    bool row_collide;
-    if (object1.pos_row < object2.pos_row) {
-        row_collide = object1.pos_row + object1.sprite.vertical_length > object2.pos_row;
-    } else {
-        row_collide = object2.pos_row + object2.sprite.vertical_length > object1.pos_row;
-    }
-    if (col_collide && row_collide) {
-        game_utils::log_file << "object1.pos_col=" << object1.pos_col << "; object1.pos_row=" << object1.pos_row << "; object1.sprite.horizontal_length=" << object1.sprite.horizontal_length << "; object1.sprite.vertical_length" << object1.sprite.vertical_length << std::endl;
-        game_utils::log_file << "object2.pos_col=" << object2.pos_col << "; object2.pos_row=" << object2.pos_row << "; object2.sprite.horizontal_length=" << object2.sprite.horizontal_length << "; object2.sprite.vertical_length" << object2.sprite.vertical_length << std::endl;
-    }
-    return col_collide && row_collide;
 }
 
 void game_logic::initialize_bird_game_object(game_system::GameObject &bird) {
@@ -71,18 +49,18 @@ void game_logic::initialize_pipe_object(game_system::GameObject &pipe) {
 }
 
 
-bool game_logic::does_player_meet_game_over_condition(game_system::GameObject &bird, std::vector<std::unique_ptr<game_system::GameObject> > &pipe_objects, int max_row) {
-    for (const auto &pipe: pipe_objects) {
-        if (!game_logic::two_game_object_collide(bird, *pipe)) {
+bool game_logic::does_player_meet_game_over_condition(const game_system::GameState &game_state, int max_row) {
+    for (const auto &pipe: game_state.pipe_objects) {
+        if (!game_system::two_game_object_collide(*game_state.player, *pipe)) {
             continue;
         }
         game_utils::log_file << "Game over because collide with pipe object " << pipe.get() << "!" << std::endl;
         return true;
     }
     // Only game over if bird fall to ground
-    if (bird.pos_row + (float) bird.sprite.vertical_length >= (float) max_row) {
-        game_utils::log_file    << "Game over because fall to ground with bird.pos_row=" << bird.pos_row 
-                    << ", bird.sprite.vertical_length="<< bird.sprite.vertical_length
+    if ((*game_state.player).pos_row + (float) (*game_state.player).sprite.vertical_length >= (float) max_row) {
+        game_utils::log_file    << "Game over because fall to ground with bird.pos_row=" << (*game_state.player).pos_row 
+                    << ", bird.sprite.vertical_length="<< (*game_state.player).sprite.vertical_length
                     << ", max_row="<< max_row
                     << "!" << std::endl;
         return true;
@@ -90,7 +68,7 @@ bool game_logic::does_player_meet_game_over_condition(game_system::GameObject &b
     return false;
 }
 
-void game_logic::score_handling(game_system::GameState &game_state) {
+void game_logic::score_handling(const game_system::GameState &game_state, game_logic::GameLogicState &game_logic) {
     game_utils::log_file << "score_handling..." << std::endl;
     for (const auto &pipe: game_state.pipe_objects) {
         if ((*pipe).is_scored) {
@@ -102,7 +80,7 @@ void game_logic::score_handling(game_system::GameState &game_state) {
             continue;
         }
         (*pipe).is_scored = true;
-        game_state.score++;
+        game_logic.score++;
     }
 }
 

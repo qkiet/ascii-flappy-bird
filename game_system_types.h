@@ -21,7 +21,6 @@ namespace game_system {
     struct GameState {
         std::unique_ptr<GameObject> player;
         std::vector<std::unique_ptr<GameObject> > pipe_objects;
-        int score;
     };
 }
 

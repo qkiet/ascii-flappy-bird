@@ -13,8 +13,8 @@ int main() {
     game_logic::GameLogicState global_logic_state;
     graphics::init_graphics();
     game_logic::init_game_state_for_this_game(global_state, true);
-    game_logic::init_game_logic_state(global_logic_state);
-    game_logic::init_game_screen();
+    game_logic::init(global_logic_state);
+    game_logic::show_press_button_prompt();
     int max_row, max_col;
     getmaxyx(stdscr, max_row, max_col);
     game_utils::log_file << "max_row=" << max_row << "; max_col=" << max_col << std::endl;
@@ -32,7 +32,7 @@ int main() {
             case 'r':
             case 'R':
                 game_logic::init_game_state_for_this_game(global_state, false);
-                game_logic::init_game_logic_state(global_logic_state);
+                game_logic::init(global_logic_state);
                 last_tick_ts = std::chrono::high_resolution_clock::now();
                 break;
             default:
@@ -81,14 +81,14 @@ int main() {
         graphics::render_sprite((*global_state.player).sprite, (*global_state.player).pos_row, (*global_state.player).pos_col,
                                 max_row, max_col);
 
-        if (game_logic::does_player_meet_game_over_condition(*global_state.player, global_state.pipe_objects, max_row)) { 
+        if (game_logic::does_player_meet_game_over_condition(global_state, max_row)) { 
             move(0, 0);
             printw("Game Over!  Press 'r' to restart the game");
             global_logic_state.is_game_over = true;
         }
-        game_logic::score_handling(global_state);
+        game_logic::score_handling(global_state, global_logic_state);
         move(0,0);
-        printw("%d", global_state.score);
+        printw("%d", global_logic_state.score);
         for (auto it: delete_its) {
             global_state.pipe_objects.erase(it);
         }
