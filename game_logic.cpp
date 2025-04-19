@@ -3,34 +3,34 @@
 #include "utils.h"
 #include <ncurses.h>
 
-void init_game_state_for_this_game(GameState &game_state, bool load_resource) {
+void game_logic::init_game_state_for_this_game(game_system::GameState &game_state, bool load_resource) {
     if (load_resource) {
-        std::unique_ptr<GameObject> bird_object = std::make_unique<GameObject>();
-        read_sprite_from_file("assets/bird.txt", bird_object->sprite);
+        std::unique_ptr<game_system::GameObject> bird_object = std::make_unique<game_system::GameObject>();
+        game_utils::read_sprite_from_file("assets/bird.txt", bird_object->sprite);
         game_state.player = std::move(bird_object);
 
     }
-    initialize_bird_game_object(*game_state.player);
+    game_logic::initialize_bird_game_object(*game_state.player);
     game_state.pipe_objects.clear();
     game_state.score = 0;
 }
 
-void init_game_logic_state(GameLogicState &game_logic_state) {
+void game_logic::init_game_logic_state(game_logic::GameLogicState &game_logic_state) {
     game_logic_state.player_want_to_jump = false;
     game_logic_state.score = 0;
     game_logic_state.is_game_over = false;
 }
 
-void init_game_screen() {
+void game_logic::init_game_screen() {
     move(0,0);
     printw("Press any button to continue...");
 }
 
-void wait_until_press_button() {
+void game_logic::wait_until_press_button() {
     getch();
 }
 
-bool two_game_object_collide(const GameObject &object1, const GameObject &object2) {
+bool game_logic::two_game_object_collide(const game_system::GameObject &object1, const game_system::GameObject &object2) {
     // It's simply a check whether 2 rectangles overlap
     bool col_collide;
     if (object1.pos_col < object2.pos_col) {
@@ -45,13 +45,13 @@ bool two_game_object_collide(const GameObject &object1, const GameObject &object
         row_collide = object2.pos_row + object2.sprite.vertical_length > object1.pos_row;
     }
     if (col_collide && row_collide) {
-        log_file << "object1.pos_col=" << object1.pos_col << "; object1.pos_row=" << object1.pos_row << "; object1.sprite.horizontal_length=" << object1.sprite.horizontal_length << "; object1.sprite.vertical_length" << object1.sprite.vertical_length << std::endl;
-        log_file << "object2.pos_col=" << object2.pos_col << "; object2.pos_row=" << object2.pos_row << "; object2.sprite.horizontal_length=" << object2.sprite.horizontal_length << "; object2.sprite.vertical_length" << object2.sprite.vertical_length << std::endl;
+        game_utils::log_file << "object1.pos_col=" << object1.pos_col << "; object1.pos_row=" << object1.pos_row << "; object1.sprite.horizontal_length=" << object1.sprite.horizontal_length << "; object1.sprite.vertical_length" << object1.sprite.vertical_length << std::endl;
+        game_utils::log_file << "object2.pos_col=" << object2.pos_col << "; object2.pos_row=" << object2.pos_row << "; object2.sprite.horizontal_length=" << object2.sprite.horizontal_length << "; object2.sprite.vertical_length" << object2.sprite.vertical_length << std::endl;
     }
     return col_collide && row_collide;
 }
 
-void initialize_bird_game_object(GameObject &bird) {
+void game_logic::initialize_bird_game_object(game_system::GameObject &bird) {
     bird.pos_col = INITIAL_BIRD_COL;
     bird.pos_row = INITIAL_BIRD_ROW;
     bird.velocity_col_per_tick = 0;
@@ -61,7 +61,7 @@ void initialize_bird_game_object(GameObject &bird) {
 }
 
 
-void initialize_pipe_object(GameObject &pipe) {
+void game_logic::initialize_pipe_object(game_system::GameObject &pipe) {
     // Yes, the macro is lying. Thi game is about a static bird and moving pipe...
     pipe.velocity_col_per_tick = -BIRD_VELOCITY;
     pipe.velocity_row_per_tick = 0;
@@ -71,17 +71,17 @@ void initialize_pipe_object(GameObject &pipe) {
 }
 
 
-bool does_player_meet_game_over_condition(GameObject &bird, std::vector<std::unique_ptr<GameObject> > &pipe_objects, int max_row) {
+bool game_logic::does_player_meet_game_over_condition(game_system::GameObject &bird, std::vector<std::unique_ptr<game_system::GameObject> > &pipe_objects, int max_row) {
     for (const auto &pipe: pipe_objects) {
-        if (!two_game_object_collide(bird, *pipe)) {
+        if (!game_logic::two_game_object_collide(bird, *pipe)) {
             continue;
         }
-        log_file << "Game over because collide with pipe object " << pipe.get() << "!" << std::endl;
+        game_utils::log_file << "Game over because collide with pipe object " << pipe.get() << "!" << std::endl;
         return true;
     }
     // Only game over if bird fall to ground
     if (bird.pos_row + (float) bird.sprite.vertical_length >= (float) max_row) {
-        log_file    << "Game over because fall to ground with bird.pos_row=" << bird.pos_row 
+        game_utils::log_file    << "Game over because fall to ground with bird.pos_row=" << bird.pos_row 
                     << ", bird.sprite.vertical_length="<< bird.sprite.vertical_length
                     << ", max_row="<< max_row
                     << "!" << std::endl;
@@ -90,14 +90,14 @@ bool does_player_meet_game_over_condition(GameObject &bird, std::vector<std::uni
     return false;
 }
 
-void score_handling(GameState &game_state) {
-    log_file << "score_handling..." << std::endl;
+void game_logic::score_handling(game_system::GameState &game_state) {
+    game_utils::log_file << "score_handling..." << std::endl;
     for (const auto &pipe: game_state.pipe_objects) {
         if ((*pipe).is_scored) {
             continue;
         }
         float col_diff = std::abs((*game_state.player).pos_col - (*pipe).pos_col);
-        log_file << "col_diff=" << col_diff << std::endl;
+        game_utils::log_file << "col_diff=" << col_diff << std::endl;
         if (col_diff > COLUMN_DIFF_TO_SCORE) {
             continue;
         }
@@ -106,7 +106,7 @@ void score_handling(GameState &game_state) {
     }
 }
 
-void spawn_pipe(GameState &game_state, int max_row, int max_col) {
+void game_logic::spawn_pipe(game_system::GameState &game_state, int max_row, int max_col) {
     static bool is_srand_set = false;
     if (!is_srand_set) {
         std::srand(std::time({}));
@@ -116,21 +116,21 @@ void spawn_pipe(GameState &game_state, int max_row, int max_col) {
     // Store 2 prototype pipe game object to be copied to game state
     // prototype_pipe_object[0] is normal pipe
     // prototype_pipe_object[1] is inverted pipe
-    static GameObject prototype_pipe_object[2];
+    static game_system::GameObject prototype_pipe_object[2];
     if (!is_asset_loaded) {
-        read_sprite_from_file("assets/pipe.txt", prototype_pipe_object[0].sprite);
-        read_sprite_from_file("assets/pipe_inverted.txt", prototype_pipe_object[1].sprite);
+        game_utils::read_sprite_from_file("assets/pipe.txt", prototype_pipe_object[0].sprite);
+        game_utils::read_sprite_from_file("assets/pipe_inverted.txt", prototype_pipe_object[1].sprite);
         // Place normal pipe in the ground
         prototype_pipe_object[0].pos_col = max_col - prototype_pipe_object[0].sprite.horizontal_length;
         prototype_pipe_object[0].pos_row = max_row - prototype_pipe_object[0].sprite.vertical_length;
-        initialize_pipe_object(prototype_pipe_object[0]);
+        game_logic::initialize_pipe_object(prototype_pipe_object[0]);
         // Place normal pipe in the sky
         prototype_pipe_object[1].pos_col = max_col - prototype_pipe_object[1].sprite.horizontal_length;
         prototype_pipe_object[1].pos_row = 0;
-        initialize_pipe_object(prototype_pipe_object[1]);
+        game_logic::initialize_pipe_object(prototype_pipe_object[1]);
         is_asset_loaded = true;
     }
     const int choice = std::rand() % 2;
-    std::unique_ptr<GameObject> copied_pipe = std::make_unique<GameObject>(prototype_pipe_object[choice]);
+    std::unique_ptr<game_system::GameObject> copied_pipe = std::make_unique<game_system::GameObject>(prototype_pipe_object[choice]);
     game_state.pipe_objects.push_back(std::move(copied_pipe));
 }

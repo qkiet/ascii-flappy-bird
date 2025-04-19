@@ -3,7 +3,9 @@
 #include <string>
 #include "graphics_types.h"
 
-extern void init_graphics();
-extern void render_sprite(const Sprite &sprite, int pos_row, int pos_col, int max_row, int max_col);
+namespace graphics {
+    extern void init_graphics();
+    extern void render_sprite(const Sprite &sprite, int pos_row, int pos_col, int max_row, int max_col);
+}
 
 #endif
