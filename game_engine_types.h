@@ -6,7 +6,7 @@
 #include <chrono>
 #include "graphics_types.h"
 
-namespace game_system {
+namespace game_engine {
     struct GameObject {
         graphics::Sprite sprite;
         bool allow_out_of_screen;
@@ -18,7 +18,7 @@ namespace game_system {
         float accelerate_col_per_tick;
     };
 
-    struct GameState {
+    struct GameEngine {
         int max_row;
         int max_col;
         bool stop_update;

@@ -1,4 +1,4 @@
-#include "game_system.h"
+#include "game_engine.h"
 #include "game_configs.h"
 #include "graphics.h"
 #include "utils.h"
@@ -7,20 +7,20 @@
 #define DEBUG_TAG "game_system"
 
 
-static void update_position(game_system::GameObject &object);
+static void update_position(game_engine::GameObject &object);
 
-void game_system::init_game_state(game_system::GameState &game_state) {
+void game_engine::init(game_engine::GameEngine &game_state) {
     getmaxyx(stdscr, game_state.max_row, game_state.max_col);
     game_state.stop_update = false;
     game_utils::log_file << "max_row=" << game_state.max_row << "; max_col=" << game_state.max_col << std::endl;
     game_state.objects.clear();
 }
 
-void game_system::add_new_object(game_system::GameState &game_state, std::shared_ptr<game_system::GameObject> &game_object) {
+void game_engine::add_new_object(game_engine::GameEngine &game_state, std::shared_ptr<game_engine::GameObject> &game_object) {
     game_state.objects.push_back(std::move(game_object));
 }
 
-bool game_system::is_ticked(const game_system::GameState &game_state) {
+bool game_engine::is_ticked(const game_engine::GameEngine &game_state) {
     static const auto time_between_tick_milisecond = 1000 / FRAME_RATE_HZ;
     const auto current_ts = std::chrono::high_resolution_clock::now();
     if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - game_state.last_tick_ts) < std::chrono::milliseconds(time_between_tick_milisecond)) {
@@ -29,12 +29,12 @@ bool game_system::is_ticked(const game_system::GameState &game_state) {
     return true;
 }
 
-void game_system::reset_tick(game_system::GameState &game_state) {
+void game_engine::reset_tick(game_engine::GameEngine &game_state) {
     game_state.last_tick_ts = std::chrono::high_resolution_clock::now();
 }
 
 
-bool game_system::is_sample_time(const std::chrono::system_clock::time_point last_sampled_ts, int64_t sample_interval_ms) {
+bool game_engine::is_sample_time(const std::chrono::system_clock::time_point last_sampled_ts, int64_t sample_interval_ms) {
     const auto current_ts = std::chrono::high_resolution_clock::now();
     if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - last_sampled_ts) 
         < std::chrono::milliseconds(sample_interval_ms)) {
@@ -43,13 +43,13 @@ bool game_system::is_sample_time(const std::chrono::system_clock::time_point las
     return true;
 }
 
-bool game_system::is_game_object_out_of_screen(const game_system::GameObject &object, int max_row, int max_col) {
+bool game_engine::is_game_object_out_of_screen(const game_engine::GameObject &object, int max_row, int max_col) {
     bool out_of_bound_col = (object.pos_col > (float) max_col) || (object.pos_col + (float) (object.sprite.horizontal_length) <= 0);
     bool out_of_bound_row = (object.pos_row > (float) max_row) || (object.pos_row + (float) (object.sprite.vertical_length) <= 0);
     return out_of_bound_col || out_of_bound_row;
 }
 
-void game_system::update_game_state(game_system::GameState &game_state) {
+void game_engine::update_game_state(game_engine::GameEngine &game_state) {
     if (game_state.stop_update) {
         return;
     }
@@ -62,11 +62,11 @@ void game_system::update_game_state(game_system::GameState &game_state) {
 
 // @todo: we should really not use this function, let clean up game objects on the fly instead of putting
 // it like this
-void game_system::cleanup_game_state(game_system::GameState &game_state) {
+void game_engine::cleanup_game_state(game_engine::GameEngine &game_state) {
     // Split pipe and player handling into 2 section because player need special handling
-    std::vector<std::vector<std::shared_ptr<game_system::GameObject> >::const_iterator > delete_its;
+    std::vector<std::vector<std::shared_ptr<game_engine::GameObject> >::const_iterator > delete_its;
     for (auto it = game_state.objects.begin(); it != game_state.objects.end(); it++) {
-        if (game_system::is_game_object_out_of_screen(**it, game_state.max_row, game_state.max_col)) {
+        if (game_engine::is_game_object_out_of_screen(**it, game_state.max_row, game_state.max_col)) {
             game_utils::log_file << "out of bound! " << std::endl;
             delete_its.push_back(it);
         }
@@ -76,14 +76,14 @@ void game_system::cleanup_game_state(game_system::GameState &game_state) {
     }
 }
 
-static void update_position(game_system::GameObject &object) {
+static void update_position(game_engine::GameObject &object) {
     object.velocity_col_per_tick += object.accelerate_col_per_tick;
     object.velocity_row_per_tick += object.accelerate_row_per_tick;
     object.pos_col += object.velocity_col_per_tick;
     object.pos_row += object.velocity_row_per_tick;
 }
 
-bool game_system::two_game_object_collide(const game_system::GameObject &object1, const game_system::GameObject &object2) {
+bool game_engine::two_game_object_collide(const game_engine::GameObject &object1, const game_engine::GameObject &object2) {
     // It's simply a check whether 2 rectangles overlap
     bool col_collide;
     if (object1.pos_col < object2.pos_col) {

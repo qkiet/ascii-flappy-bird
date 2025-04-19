@@ -4,7 +4,7 @@ project(flappy-bird CXX)
 add_executable(${PROJECT_NAME})
 target_sources(${PROJECT_NAME} PRIVATE
     game_logic.cpp
-    game_system.cpp
+    game_engine.cpp
     graphics.cpp
     utils.cpp
     main.cpp

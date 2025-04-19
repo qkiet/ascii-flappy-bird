@@ -1,20 +1,20 @@
 #ifndef GAME_LOGIC_TYPES_H
 #define GAME_LOGIC_TYPES_H
 #include <memory>
-#include "game_system_types.h"
+#include "game_engine_types.h"
 
 namespace game_logic {
     struct PipeObject {
-        std::shared_ptr<game_system::GameObject> game_state_obj;
+        std::shared_ptr<game_engine::GameObject> game_state_obj;
         bool is_scored;
     };
 
     struct PlayerObject {
-        std::shared_ptr<game_system::GameObject> game_state_obj;
+        std::shared_ptr<game_engine::GameObject> game_state_obj;
         bool player_want_to_jump;
     };
 
-    struct GameLogicState {
+    struct GameLogicController {
         int score;
         bool is_game_over;
         int pipe_spawn_tick;
