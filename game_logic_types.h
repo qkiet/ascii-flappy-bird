@@ -5,12 +5,12 @@
 
 namespace game_logic {
     struct PipeObject {
-        std::shared_ptr<game_engine::GameObject> game_state_obj;
+        std::shared_ptr<game_engine::GameObject> game_obj;
         bool is_scored;
     };
 
     struct PlayerObject {
-        std::shared_ptr<game_engine::GameObject> game_state_obj;
+        std::shared_ptr<game_engine::GameObject> game_obj;
         bool player_want_to_jump;
     };
 

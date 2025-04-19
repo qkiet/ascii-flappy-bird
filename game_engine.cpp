@@ -9,28 +9,28 @@
 
 static void update_position(game_engine::GameObject &object);
 
-void game_engine::init(game_engine::GameEngine &game_state) {
-    getmaxyx(stdscr, game_state.max_row, game_state.max_col);
-    game_state.stop_update = false;
-    game_utils::log_file << "max_row=" << game_state.max_row << "; max_col=" << game_state.max_col << std::endl;
-    game_state.objects.clear();
+void game_engine::init(game_engine::GameEngine &engine) {
+    getmaxyx(stdscr, engine.max_row, engine.max_col);
+    engine.stop_update = false;
+    game_utils::log_file << "max_row=" << engine.max_row << "; max_col=" << engine.max_col << std::endl;
+    engine.objects.clear();
 }
 
-void game_engine::add_new_object(game_engine::GameEngine &game_state, std::shared_ptr<game_engine::GameObject> &game_object) {
-    game_state.objects.push_back(std::move(game_object));
+void game_engine::add_new_object(game_engine::GameEngine &engine, std::shared_ptr<game_engine::GameObject> &obj) {
+    engine.objects.push_back(std::move(obj));
 }
 
-bool game_engine::is_ticked(const game_engine::GameEngine &game_state) {
+bool game_engine::is_ticked(const game_engine::GameEngine &engine) {
     static const auto time_between_tick_milisecond = 1000 / FRAME_RATE_HZ;
     const auto current_ts = std::chrono::high_resolution_clock::now();
-    if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - game_state.last_tick_ts) < std::chrono::milliseconds(time_between_tick_milisecond)) {
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - engine.last_tick_ts) < std::chrono::milliseconds(time_between_tick_milisecond)) {
         return false;
     }
     return true;
 }
 
-void game_engine::reset_tick(game_engine::GameEngine &game_state) {
-    game_state.last_tick_ts = std::chrono::high_resolution_clock::now();
+void game_engine::reset_tick(game_engine::GameEngine &engine) {
+    engine.last_tick_ts = std::chrono::high_resolution_clock::now();
 }
 
 
@@ -43,63 +43,63 @@ bool game_engine::is_sample_time(const std::chrono::system_clock::time_point las
     return true;
 }
 
-bool game_engine::is_game_object_out_of_screen(const game_engine::GameObject &object, int max_row, int max_col) {
-    bool out_of_bound_col = (object.pos_col > (float) max_col) || (object.pos_col + (float) (object.sprite.horizontal_length) <= 0);
-    bool out_of_bound_row = (object.pos_row > (float) max_row) || (object.pos_row + (float) (object.sprite.vertical_length) <= 0);
+bool game_engine::is_game_object_out_of_screen(const game_engine::GameObject &obj, int max_row, int max_col) {
+    bool out_of_bound_col = (obj.pos_col > (float) max_col) || (obj.pos_col + (float) (obj.sprite.horizontal_length) <= 0);
+    bool out_of_bound_row = (obj.pos_row > (float) max_row) || (obj.pos_row + (float) (obj.sprite.vertical_length) <= 0);
     return out_of_bound_col || out_of_bound_row;
 }
 
-void game_engine::update_game_state(game_engine::GameEngine &game_state) {
-    if (game_state.stop_update) {
+void game_engine::update_game_state(game_engine::GameEngine &engine) {
+    if (engine.stop_update) {
         return;
     }
-    for (auto &obj: game_state.objects) {
+    for (auto &obj: engine.objects) {
         game_utils::log_file << DEBUG_TAG << " obj" << obj << " ; pos_row=" << obj->pos_row << " ; pos_col=" << obj->pos_col << std::endl;
         update_position(*obj);
-        graphics::render_sprite(obj->sprite, obj->pos_row, obj->pos_col, game_state.max_row, game_state.max_col);
+        graphics::render_sprite(obj->sprite, obj->pos_row, obj->pos_col, engine.max_row, engine.max_col);
     }
 }
 
 // @todo: we should really not use this function, let clean up game objects on the fly instead of putting
 // it like this
-void game_engine::cleanup_game_state(game_engine::GameEngine &game_state) {
+void game_engine::cleanup_game_state(game_engine::GameEngine &engine) {
     // Split pipe and player handling into 2 section because player need special handling
     std::vector<std::vector<std::shared_ptr<game_engine::GameObject> >::const_iterator > delete_its;
-    for (auto it = game_state.objects.begin(); it != game_state.objects.end(); it++) {
-        if (game_engine::is_game_object_out_of_screen(**it, game_state.max_row, game_state.max_col)) {
+    for (auto it = engine.objects.begin(); it != engine.objects.end(); it++) {
+        if (game_engine::is_game_object_out_of_screen(**it, engine.max_row, engine.max_col)) {
             game_utils::log_file << "out of bound! " << std::endl;
             delete_its.push_back(it);
         }
     }
     for (auto it: delete_its) {
-        game_state.objects.erase(it);
+        engine.objects.erase(it);
     }
 }
 
-static void update_position(game_engine::GameObject &object) {
-    object.velocity_col_per_tick += object.accelerate_col_per_tick;
-    object.velocity_row_per_tick += object.accelerate_row_per_tick;
-    object.pos_col += object.velocity_col_per_tick;
-    object.pos_row += object.velocity_row_per_tick;
+static void update_position(game_engine::GameObject &obj) {
+    obj.velocity_col_per_tick += obj.accelerate_col_per_tick;
+    obj.velocity_row_per_tick += obj.accelerate_row_per_tick;
+    obj.pos_col += obj.velocity_col_per_tick;
+    obj.pos_row += obj.velocity_row_per_tick;
 }
 
-bool game_engine::two_game_object_collide(const game_engine::GameObject &object1, const game_engine::GameObject &object2) {
+bool game_engine::two_game_object_collide(const game_engine::GameObject &obj1, const game_engine::GameObject &obj2) {
     // It's simply a check whether 2 rectangles overlap
     bool col_collide;
-    if (object1.pos_col < object2.pos_col) {
-        col_collide = object1.pos_col + object1.sprite.horizontal_length > object2.pos_col;
+    if (obj1.pos_col < obj2.pos_col) {
+        col_collide = obj1.pos_col + obj1.sprite.horizontal_length > obj2.pos_col;
     } else {
-        col_collide = object2.pos_col + object2.sprite.horizontal_length > object1.pos_col;
+        col_collide = obj2.pos_col + obj2.sprite.horizontal_length > obj1.pos_col;
     }
     bool row_collide;
-    if (object1.pos_row < object2.pos_row) {
-        row_collide = object1.pos_row + object1.sprite.vertical_length > object2.pos_row;
+    if (obj1.pos_row < obj2.pos_row) {
+        row_collide = obj1.pos_row + obj1.sprite.vertical_length > obj2.pos_row;
     } else {
-        row_collide = object2.pos_row + object2.sprite.vertical_length > object1.pos_row;
+        row_collide = obj2.pos_row + obj2.sprite.vertical_length > obj1.pos_row;
     }
     if (col_collide && row_collide) {
-        game_utils::log_file << "object1.pos_col=" << object1.pos_col << "; object1.pos_row=" << object1.pos_row << "; object1.sprite.horizontal_length=" << object1.sprite.horizontal_length << "; object1.sprite.vertical_length" << object1.sprite.vertical_length << std::endl;
-        game_utils::log_file << "object2.pos_col=" << object2.pos_col << "; object2.pos_row=" << object2.pos_row << "; object2.sprite.horizontal_length=" << object2.sprite.horizontal_length << "; object2.sprite.vertical_length" << object2.sprite.vertical_length << std::endl;
+        game_utils::log_file << "obj1.pos_col=" << obj1.pos_col << "; obj1.pos_row=" << obj1.pos_row << "; obj1.sprite.horizontal_length=" << obj1.sprite.horizontal_length << "; obj1.sprite.vertical_length" << obj1.sprite.vertical_length << std::endl;
+        game_utils::log_file << "obj2.pos_col=" << obj2.pos_col << "; obj2.pos_row=" << obj2.pos_row << "; obj2.sprite.horizontal_length=" << obj2.sprite.horizontal_length << "; obj2.sprite.vertical_length" << obj2.sprite.vertical_length << std::endl;
     }
     return col_collide && row_collide;
 }

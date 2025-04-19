@@ -13,7 +13,7 @@ int main() {
     game_logic::GameLogicController logic_controller;
     graphics::init();
     game_engine::init(game_engine);
-    game_logic::init_game_logic(logic_controller, game_engine);
+    game_logic::init(logic_controller, game_engine);
     game_logic::show_press_button_prompt();
     game_logic::wait_until_press_button();
     game_engine::reset_tick(game_engine);
@@ -29,7 +29,7 @@ int main() {
             case 'r':
             case 'R':
                 game_engine::init(game_engine);
-                game_logic::init_game_logic(logic_controller, game_engine);
+                game_logic::init(logic_controller, game_engine);
                 game_engine::reset_tick(game_engine);
                 break;
             default:
@@ -56,7 +56,7 @@ int main() {
         game_engine::update_game_state(game_engine);
         if (logic_controller.player->player_want_to_jump) {
             game_utils::log_file << "Jump! " << std::endl;
-            logic_controller.player->game_state_obj->velocity_row_per_tick = -JUMP_VELOCITY;
+            logic_controller.player->game_obj->velocity_row_per_tick = -JUMP_VELOCITY;
             logic_controller.player->player_want_to_jump = false;
         }
         game_logic::spawn_pipe_if_needed(game_engine, logic_controller);
