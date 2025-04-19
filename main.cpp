@@ -11,7 +11,7 @@
 int main() {
     game_system::GameState global_state;
     game_logic::GameLogicState global_logic_state;
-    graphics::init_graphics();
+    graphics::init();
     game_logic::init_game_state_for_this_game(global_state, true);
     game_logic::init(global_logic_state);
     game_logic::show_press_button_prompt();

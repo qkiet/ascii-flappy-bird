@@ -1,7 +1,7 @@
 #include "graphics.h"
 #include <ncurses.h>
 
-void graphics::init_graphics() {
+void graphics::init() {
     initscr();
     cbreak();
     curs_set(0);
