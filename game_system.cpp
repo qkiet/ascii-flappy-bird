@@ -20,13 +20,17 @@ void game_system::add_new_object(game_system::GameState &game_state, std::shared
     game_state.objects.push_back(std::move(game_object));
 }
 
-bool game_system::is_ticked(const std::chrono::system_clock::time_point last_tick_ts) {
+bool game_system::is_ticked(const game_system::GameState &game_state) {
     static const auto time_between_tick_milisecond = 1000 / FRAME_RATE_HZ;
     const auto current_ts = std::chrono::high_resolution_clock::now();
-    if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - last_tick_ts) < std::chrono::milliseconds(time_between_tick_milisecond)) {
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(current_ts - game_state.last_tick_ts) < std::chrono::milliseconds(time_between_tick_milisecond)) {
         return false;
     }
     return true;
+}
+
+void game_system::reset_tick(game_system::GameState &game_state) {
+    game_state.last_tick_ts = std::chrono::high_resolution_clock::now();
 }
 
 

@@ -37,6 +37,7 @@ void game_logic::init_game_logic(game_logic::GameLogicState &game_logic_state, g
     game_logic_state.pipe_objects.clear();
     game_logic_state.score = 0;
     game_logic_state.is_game_over = false;
+    game_logic_state.pipe_spawn_tick = 0;
 
     // Init player and add to game state and game logic state
     std::shared_ptr<game_system::GameObject> player_game_obj = std::make_shared<game_system::GameObject>();
@@ -110,6 +111,13 @@ void game_logic::score_handling(game_logic::GameLogicState &game_logic_state) {
         }
         pipe->is_scored = true;
         game_logic_state.score++;
+    }
+}
+
+void game_logic::spawn_pipe_if_needed(game_system::GameState &game_state, GameLogicState &game_logic_state) {
+    if (game_logic_state.pipe_spawn_tick++ >= SPAWN_PIPE_INTERVAL_TICKS) {
+        game_logic::spawn_pipe(game_state, game_logic_state);
+        game_logic_state.pipe_spawn_tick = 0;
     }
 }
 

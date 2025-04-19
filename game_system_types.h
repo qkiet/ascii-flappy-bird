@@ -3,6 +3,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include <chrono>
 #include "graphics_types.h"
 
 namespace game_system {
@@ -21,6 +22,7 @@ namespace game_system {
         int max_row;
         int max_col;
         bool stop_update;
+        std::chrono::system_clock::time_point last_tick_ts;
         std::vector<std::shared_ptr<GameObject> > objects;
     };
 }

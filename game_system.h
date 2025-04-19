@@ -5,8 +5,9 @@
 
 namespace game_system {
     void init_game_state(GameState &game_state);
-    void add_new_object(game_system::GameState &game_state, std::shared_ptr<game_system::GameObject> &game_object);
-    bool is_ticked(const std::chrono::system_clock::time_point last_tick_ts);
+    void add_new_object(GameState &game_state, std::shared_ptr<game_system::GameObject> &game_object);
+    bool is_ticked(const GameState &game_state);
+    void reset_tick(GameState &game_state);
     bool is_sample_time(const std::chrono::system_clock::time_point last_sampled_ts, int64_t sample_interval_ms);
     bool is_game_object_out_of_screen(const GameObject &object, int max_row, int max_col);
     void update_game_state(GameState &game_state);

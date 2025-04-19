@@ -17,6 +17,7 @@ namespace game_logic {
     struct GameLogicState {
         int score;
         bool is_game_over;
+        int pipe_spawn_tick;
         std::unique_ptr<PlayerObject> player;
         std::vector<std::unique_ptr<PipeObject> > pipe_objects;
     };

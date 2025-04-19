@@ -16,8 +16,8 @@ int main() {
     game_logic::init_game_logic(global_logic_state, global_state);
     game_logic::show_press_button_prompt();
     game_logic::wait_until_press_button();
-    auto last_tick_ts = std::chrono::high_resolution_clock::now();
-    auto last_sample_ts = last_tick_ts;
+    game_system::reset_tick(global_state);
+    auto last_sample_ts = global_state.last_tick_ts;
     auto spawn_tick = 0;
     int screen_rendered = 0;
     float average_fps = 0;
@@ -30,14 +30,14 @@ int main() {
             case 'R':
                 game_system::init_game_state(global_state);
                 game_logic::init_game_logic(global_logic_state, global_state);
-                last_tick_ts = std::chrono::high_resolution_clock::now();
+                game_system::reset_tick(global_state);
                 break;
             default:
                 break;
             }
             continue;
         }
-        if (!game_system::is_ticked(last_tick_ts)) {
+        if (!game_system::is_ticked(global_state)) {
             continue;
         }
         timeout(0);
@@ -50,11 +50,7 @@ int main() {
            default:
                 break;
         }
-        last_tick_ts = std::chrono::high_resolution_clock::now();
-        if (spawn_tick++ >= SPAWN_PIPE_INTERVAL_TICKS) {
-            game_logic::spawn_pipe(global_state, global_logic_state);
-            spawn_tick = 0;
-        }
+        game_system::reset_tick(global_state);
         clear();
 
         game_system::update_game_state(global_state);
@@ -63,7 +59,7 @@ int main() {
             global_logic_state.player->game_state_obj->velocity_row_per_tick = -JUMP_VELOCITY;
             global_logic_state.player->player_want_to_jump = false;
         }
-
+        game_logic::spawn_pipe_if_needed(global_state, global_logic_state);
         if (game_logic::does_player_meet_game_over_condition(global_logic_state, global_state)) { 
             move(0, 0);
             printw("Game Over!  Press 'r' to restart the game");
