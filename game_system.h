@@ -4,10 +4,13 @@
 #include "game_system_types.h"
 
 namespace game_system {
+    void init_game_state(GameState &game_state);
+    void add_new_object(game_system::GameState &game_state, std::shared_ptr<game_system::GameObject> &game_object);
     bool is_ticked(const std::chrono::system_clock::time_point last_tick_ts);
     bool is_sample_time(const std::chrono::system_clock::time_point last_sampled_ts, int64_t sample_interval_ms);
-    bool is_game_object_out_of_bound(const GameObject &object, int max_row, int max_col);
-    void update_position(GameObject &object);
+    bool is_game_object_out_of_screen(const GameObject &object, int max_row, int max_col);
+    void update_game_state(GameState &game_state);
+    void cleanup_game_state(GameState &game_state);
     bool two_game_object_collide(const GameObject &object1, const GameObject &object2);
 }
 

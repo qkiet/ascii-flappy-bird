@@ -4,15 +4,16 @@
 #include "game_logic_types.h"
 
 namespace game_logic {
-    void init_game_state_for_this_game(game_system::GameState &game_state, bool load_resource);
-    void init(GameLogicState &game_logic_state);
+    void init_game_logic(GameLogicState &game_logic_state, game_system::GameState &game_state);
+    void init(PlayerObject &game_logic_state);
     void show_press_button_prompt();
     void wait_until_press_button();
-    void initialize_bird_game_object(game_system::GameObject &bird);
-    void initialize_pipe_object(game_system::GameObject &pipe);
-    void spawn_pipe(game_system::GameState &game_state, int max_row, int max_col);
-    bool does_player_meet_game_over_condition(const game_system::GameState &game_state, int max_row);
-    void score_handling(const game_system::GameState &game_state, game_logic::GameLogicState &game_logic);
+    void init_player(PlayerObject &player);
+    void cleanup_game_logic(GameLogicState &game_logic_state, const game_system::GameState &game_state);
+    void init_pipe(PipeObject &pipe);
+    void spawn_pipe(game_system::GameState &game_state, GameLogicState &game_logic_state);
+    bool does_player_meet_game_over_condition(const GameLogicState &game_logic_state, const game_system::GameState &game_state);
+    void score_handling(GameLogicState &game_logic_state);
 }
 
 #endif

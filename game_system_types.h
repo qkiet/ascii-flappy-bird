@@ -8,19 +8,20 @@
 namespace game_system {
     struct GameObject {
         graphics::Sprite sprite;
+        bool allow_out_of_screen;
         float pos_row;
         float pos_col;
         float velocity_row_per_tick;
         float velocity_col_per_tick;
         float accelerate_row_per_tick;
         float accelerate_col_per_tick;
-        bool is_scored; // only pipe object need this
     };
 
-
     struct GameState {
-        std::unique_ptr<GameObject> player;
-        std::vector<std::unique_ptr<GameObject> > pipe_objects;
+        int max_row;
+        int max_col;
+        bool stop_update;
+        std::vector<std::shared_ptr<GameObject> > objects;
     };
 }
 
