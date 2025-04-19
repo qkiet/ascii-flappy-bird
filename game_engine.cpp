@@ -11,13 +11,19 @@ static void update_position(game_engine::GameObject &object);
 
 void game_engine::init(game_engine::GameEngine &engine) {
     getmaxyx(stdscr, engine.max_row, engine.max_col);
-    engine.stop_update = false;
     game_utils::log_file << "max_row=" << engine.max_row << "; max_col=" << engine.max_col << std::endl;
     engine.objects.clear();
 }
 
-void game_engine::add_new_object(game_engine::GameEngine &engine, std::shared_ptr<game_engine::GameObject> &obj) {
-    engine.objects.push_back(std::move(obj));
+void game_engine::set_motion_enable_or_not(GameEngine &engine, bool is_enabled) {
+    engine.is_updating_motion = is_enabled;
+}
+
+std::vector<std::shared_ptr<game_engine::GameObject> >::const_iterator 
+    game_engine::add_new_object(game_engine::GameEngine &engine, std::shared_ptr<game_engine::GameObject> &obj) {
+    engine.objects.push_back(obj);
+    game_utils::log_file << "obj=" << obj << "; obj_it=" << *(engine.objects.end() - 1) << std::endl;
+    return engine.objects.end() - 1;
 }
 
 bool game_engine::is_ticked(const game_engine::GameEngine &engine) {
@@ -49,31 +55,22 @@ bool game_engine::is_game_object_out_of_screen(const game_engine::GameObject &ob
     return out_of_bound_col || out_of_bound_row;
 }
 
-void game_engine::update_game_state(game_engine::GameEngine &engine) {
-    if (engine.stop_update) {
+int game_engine::capture_input_character() {
+    timeout(0);
+    int c = getch();
+    return c;
+}
+
+void game_engine::step(GameEngine &engine) {
+    if (!engine.is_updating_motion) {
         return;
     }
+    graphics::clear_screen();
     for (auto &obj: engine.objects) {
-        game_utils::log_file << DEBUG_TAG << " obj" << obj << " ; pos_row=" << obj->pos_row << " ; pos_col=" << obj->pos_col << std::endl;
         update_position(*obj);
         graphics::render_sprite(obj->sprite, obj->pos_row, obj->pos_col, engine.max_row, engine.max_col);
     }
-}
-
-// @todo: we should really not use this function, let clean up game objects on the fly instead of putting
-// it like this
-void game_engine::cleanup_game_state(game_engine::GameEngine &engine) {
-    // Split pipe and player handling into 2 section because player need special handling
-    std::vector<std::vector<std::shared_ptr<game_engine::GameObject> >::const_iterator > delete_its;
-    for (auto it = engine.objects.begin(); it != engine.objects.end(); it++) {
-        if (game_engine::is_game_object_out_of_screen(**it, engine.max_row, engine.max_col)) {
-            game_utils::log_file << "out of bound! " << std::endl;
-            delete_its.push_back(it);
-        }
-    }
-    for (auto it: delete_its) {
-        engine.objects.erase(it);
-    }
+    graphics::flush_buffer_to_screen();
 }
 
 static void update_position(game_engine::GameObject &obj) {

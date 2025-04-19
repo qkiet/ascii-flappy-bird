@@ -7,6 +7,10 @@ void graphics::init() {
     curs_set(0);
 }
 
+void graphics::clear_screen() {
+    clear();
+}
+
 void graphics::render_sprite(const graphics::Sprite &sprite, int pos_row, int pos_col, int max_row, int max_col) {
     int current_row = pos_row;
     int sprite_index = 0;
@@ -29,4 +33,8 @@ void graphics::render_sprite(const graphics::Sprite &sprite, int pos_row, int po
         }
         ++current_row;
     }
+}
+
+void graphics::flush_buffer_to_screen() {
+    refresh();
 }

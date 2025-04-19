@@ -5,6 +5,8 @@
 #include <vector>
 #include <chrono>
 #include "graphics_types.h"
+#include <list>
+#include "utils.h"
 
 namespace game_engine {
     struct GameObject {
@@ -21,7 +23,7 @@ namespace game_engine {
     struct GameEngine {
         int max_row;
         int max_col;
-        bool stop_update;
+        bool is_updating_motion;
         std::chrono::system_clock::time_point last_tick_ts;
         std::vector<std::shared_ptr<GameObject> > objects;
     };
