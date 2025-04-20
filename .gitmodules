@@ -1,0 +1,3 @@
+[submodule "3rd-party/ncurses"]
+	path = 3rd-party/ncurses
+	url = git@github.com:mirror/ncurses.git
