@@ -1,10 +1,14 @@
 #include "utils.h"
 #include <fstream>
+#include <filesystem>
 
 std::ofstream game_utils::log_file("debug.log");
 
 void game_utils::read_sprite_from_file(const std::string filename, graphics::Sprite &out_sprite) {
-    std::ifstream in_file(filename);
+    // @todo: currently we can only launch the game from 'bin' directory. Launch from other working
+    // directory will make asset unable to load
+    auto file_to_read = std::filesystem::current_path().parent_path() /= filename;
+    std::ifstream in_file(file_to_read);
     std::string read_str;
     out_sprite.horizontal_length = 0;
     out_sprite.vertical_length = 0;
