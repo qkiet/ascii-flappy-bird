@@ -4,6 +4,8 @@ include(ExternalProject)
 
 # Incorporate ncurses into project
 set(NCURSES_CONFIG --without-manpages)
+set(CMAKE_C_FLAGS -DNCURSES_STATIC)
+set(CMAKE_CXX_FLAGS -DNCURSES_STATIC)
 ExternalProject_Add(ncurses-lib
     GIT_REPOSITORY https://github.com/mirror/ncurses.git
     GIT_TAG 79b9071f2be20a24c7be031655a5638f6032f29f
