@@ -3,20 +3,19 @@ project(flappy-bird CXX)
 include(ExternalProject)
 
 # Incorporate ncurses into project
+set(NCURSES_CONFIG --without-manpages)
 ExternalProject_Add(ncurses-lib
     GIT_REPOSITORY https://github.com/mirror/ncurses.git
     GIT_TAG 79b9071f2be20a24c7be031655a5638f6032f29f
     UPDATE_COMMAND touch <LOG_DIR>/ncurses-lib-update
-    CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=<INSTALL_DIR>
+    CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=<INSTALL_DIR> ${NCURSES_CONFIG}
 )
-
 ExternalProject_Get_property(ncurses-lib INSTALL_DIR)
 set(NCURSES_INSTALL_PREFIX  ${INSTALL_DIR})
 set(NCURSES_INC_DIRS 
     ${NCURSES_INSTALL_PREFIX}/include
     ${NCURSES_INSTALL_PREFIX}/include/ncurses
 )
-
 set(NCURSES_LIB_DIR 
     ${NCURSES_INSTALL_PREFIX}/lib
 )
