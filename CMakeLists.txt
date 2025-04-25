@@ -6,6 +6,39 @@ include(ExternalProject)
 set(NCURSES_CONFIG --without-manpages)
 set(CMAKE_C_FLAGS -DNCURSES_STATIC)
 set(CMAKE_CXX_FLAGS -DNCURSES_STATIC)
+if (MINGW)
+    set(NCURSES_CONFIG ${NCURSES_CONFIG} 
+        --without-cxx
+        --without-ada
+        --enable-warnings
+        --enable-assertions
+        --enable-exp-win32
+        --enable-ext-funcs
+        --disable-home-terminfo
+        --disable-echo
+        --disable-getcap
+        --disable-hard-tabs
+        --disable-leaks
+        --disable-macros
+        --disable-overwrite
+        --enable-opaque-curses
+        --enable-opaque-panel
+        --enable-opaque-menu
+        --enable-opaque-form
+        --enable-database
+        --enable-sp-funcs
+        --enable-term-driver
+        --enable-interop
+        --disable-termcap
+        --enable-database
+        --with-progs
+        --without-libtool
+        --enable-pc-files
+        --with-normal
+        --without-debug
+        --with-fallbacks=ms-terminal
+    )
+endif()
 ExternalProject_Add(ncurses-lib
     GIT_REPOSITORY https://github.com/mirror/ncurses.git
     GIT_TAG 79b9071f2be20a24c7be031655a5638f6032f29f
